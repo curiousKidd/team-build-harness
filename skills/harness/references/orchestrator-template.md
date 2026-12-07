@@ -59,8 +59,8 @@ description: "{도메인} 에이전트 팀을 조율하는 오케스트레이터
    TeamCreate(
      team_name: "{domain}-team",
      members: [
-       { name: "{teammate-1}", agent_type: "{type}", model: "opus", prompt: "{역할 설명 및 작업 지시}" },
-       { name: "{teammate-2}", agent_type: "{type}", model: "opus", prompt: "{역할 설명 및 작업 지시}" },
+       { name: "{teammate-1}", agent_type: "{type}", model: "{opus|sonnet}", prompt: "{역할 설명 및 작업 지시}" },
+       { name: "{teammate-2}", agent_type: "{type}", model: "{opus|sonnet}", prompt: "{역할 설명 및 작업 지시}" },
        ...
      ]
    )
@@ -112,7 +112,8 @@ description: "{도메인} 에이전트 팀을 조율하는 오케스트레이터
 1. 팀원들에게 종료 요청 (SendMessage)
 2. 팀 정리 (TeamDelete)
 3. `_workspace/` 디렉토리 보존 (중간 산출물은 삭제하지 않음 — 사후 검증·감사 추적용)
-4. 사용자에게 결과 요약 보고
+4. `_workspace/run-log.md`에 실행 기록 1행 추가 (아래 "실행 로그 규약")
+5. 사용자에게 결과 요약 보고
 
 > **팀 재구성이 필요한 경우:** Phase별로 다른 전문가 조합이 필요하면, 현재 팀을 TeamDelete로 정리한 뒤 새 TeamCreate로 다음 Phase의 팀을 구성한다. 이전 팀의 산출물은 `_workspace/`에 보존되므로 새 팀이 Read로 접근 가능.
 
@@ -196,8 +197,8 @@ description: "{도메인} 에이전트를 조율하는 오케스트레이터. {�
 
 | 에이전트 | 입력 | 출력 | model | run_in_background |
 |---------|------|------|-------|-------------------|
-| {agent-1} | {소스} | `_workspace/{phase}_{agent}_{artifact}.md` | opus | true |
-| {agent-2} | {소스} | `_workspace/{phase}_{agent}_{artifact}.md` | opus | true |
+| {agent-1} | {소스} | `_workspace/{phase}_{agent}_{artifact}.md` | {opus\|sonnet} | true |
+| {agent-2} | {소스} | `_workspace/{phase}_{agent}_{artifact}.md` | {opus\|sonnet} | true |
 
 ### Phase 3: 통합
 1. 각 에이전트의 반환값 수집
@@ -206,7 +207,8 @@ description: "{도메인} 에이전트를 조율하는 오케스트레이터. {�
 
 ### Phase 4: 정리
 1. `_workspace/` 보존
-2. 결과 요약 보고
+2. `_workspace/run-log.md`에 실행 기록 1행 추가 (아래 "실행 로그 규약")
+3. 결과 요약 보고
 
 ## 에러 핸들링
 - 에이전트 1개 실패: 1회 재시도. 재실패 시 누락 명시하고 진행
@@ -264,6 +266,20 @@ description: "{도메인} 오케스트레이터 (하이브리드). {키워드}. 
 
 ---
 
+## 실행 로그 규약
+
+모든 템플릿의 마지막 Phase(정리)에서 `_workspace/run-log.md`에 실행 1건당 1행을 추가한다. 파일이 없으면 헤더와 함께 생성한다. 이 기록이 Phase 7-4(반복 실패·피드백 감지)와 7-5(감사)의 근거 자료가 된다.
+
+```markdown
+| 날짜 | 실행 유형 | 에이전트(model) | 실패/재시도 | 누락 산출물 | 사용자 피드백 |
+|------|----------|----------------|------------|------------|--------------|
+| {YYYY-MM-DD} | 초기/부분/새 | {agent-1}(opus), {agent-2}(sonnet) | {없음 또는 "agent-2 1회 재시도 후 성공"} | {없음 또는 파일명} | {없음 또는 한 줄 요약} |
+```
+
+- 에이전트가 실제로 아는 정보만 적는다. 토큰·비용·소요시간은 에이전트가 정확히 측정할 수 없으므로 칸을 만들지 않는다.
+- "새 실행"으로 `_workspace/`가 보관 디렉토리로 이동하면 로그도 함께 이동한다. 실행 간 추이는 보관 디렉토리의 `run-log.md`를 모아 본다.
+- 피드백은 사용자가 준 경우에만 적고, 없으면 "없음"으로 둔다.
+
 ## 작성 원칙
 
 1. **실행 모드를 먼저 명시** — 오케스트레이터 상단에 "에이전트 팀" / "서브 에이전트" / "하이브리드" 중 하나 명시. 하이브리드면 Phase별 모드 표 필수
@@ -273,6 +289,7 @@ description: "{도메인} 오케스트레이터 (하이브리드). {키워드}. 
 5. **Phase 간 의존성 명시** — 어떤 Phase가 어떤 Phase의 결과에 의존하는지. 하이브리드는 모드 전환 지점을 특히 강조
 6. **에러 핸들링은 현실적으로** — "모든 것이 성공한다"고 가정하지 않음
 7. **테스트 시나리오 필수** — 정상 1 + 에러 1 이상
+8. **마지막 Phase에 실행 로그 기록 포함** — 하이브리드도 최종 Phase에서 1회 기록
 
 ## description 작성 시 후속 작업 키워드
 

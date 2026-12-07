@@ -9,7 +9,12 @@
 - `references/agent-design-patterns.md` "에이전트 재사용 설계" 섹션
 - `references/skill-writing-guide.md` §9 "스킬 재사용 설계"
 
+- Phase 7-5 Step 1에 하네스 감사 점수표 (7항목, 14점 만점)
+- `docs/token-settings.md` — 토큰·컨텍스트 환경변수 안내 (선택 사항, 절감률은 미검증 명시)
+- 실행 로그 규약 (`_workspace/run-log.md`) — `orchestrator-template.md` 신규 섹션, 템플릿 A/B 정리 단계에 기록 단계 추가, Phase 7-4 진화 트리거와 감사 점수표가 이 로그를 참조
+
 ### Changed
+- 모델 설정을 `opus` 일괄 고정에서 역할별 배정으로 변경 (기본 `opus`, 수집·변환 역할만 `sonnet`) — `SKILL.md` Phase 3, 체크리스트, `agent-design-patterns.md`
 - Phase 선택 매트릭스에 3-0/4-0 명시
 - Phase 2-3에 재사용 검토 단계 포인터 추가
 - 산출물 체크리스트에 재사용 검토 항목 2개 추가
